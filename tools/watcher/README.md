@@ -18,6 +18,9 @@ agent ──reads───▶ status.json, then the log
 3. In `.measure-twice/config.md` set `adapter: request-file`.
 4. Add to `.gitignore`: `.measure-twice/requests/` and `.measure-twice/logs/`.
 
+
+> **Windows:** start the watcher with `tools\watcher\run-watcher.cmd <project folder>`. It runs the script text directly, so PowerShell's execution policy and the "downloaded from the internet" prompt (which a hidden or unattended window can never answer) do not block it. `selftest.cmd` works the same way.
+
 ## Self-test
 Windows: double-click `tools\watcher\selftest.cmd` (add `-Python` when running `selftest.ps1` directly to test the Python watcher). It starts a watcher on a temporary project, checks that a whitelisted kind runs, a failing step stops the run, and that bad ids and unknown kinds are rejected, then cleans up.
 

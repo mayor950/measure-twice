@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.1
+- Windows: new `run-watcher.cmd`; the watcher and self-test run the script text directly, so execution policy and the "from the internet" prompt no longer block them.
+
 ## 0.1.0 — unreleased
 - Named Measure Twice (曾用名 Gongbi).
 - Skill with triage, Feature / Bugfix / Quick specs (Kiro-compatible on disk), gates, change requests, audit log.
