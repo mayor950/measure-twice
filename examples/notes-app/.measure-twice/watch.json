@@ -1,0 +1,8 @@
+{
+  "kinds": {
+    "test": ["npm test"],
+    "check": ["npm run lint", "npm test", "npm run build"],
+    "db-reset": ["npm run db:reset"]
+  },
+  "defaultKind": "check"
+}

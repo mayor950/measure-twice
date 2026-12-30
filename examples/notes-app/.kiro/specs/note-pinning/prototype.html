@@ -1,0 +1,464 @@
+<!doctype html>
+<!-- Measure Twice prototype · note-pinning · approved at G2 (v0.3: visual pass — pinned section, 10-dot meter, in-app settings).
+     Deep link a cell: prototype.html#w=375&theme=dark&loc=zh&state=pin-limit -->
+<html lang="en" data-loc="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype — note pinning</title>
+<style>
+/* ---------- Theme tokens: copied from the design system (light = Clear, dark = Night). Replace with the project's. ---------- */
+.frame{ --bg-page:#F7F8FA; --bg-surface:#FFFFFF; --bg-subtle:#EEF0F4; --bg-muted:#DDE1E8; --bg-hover:#EEF0F4; --bg-pressed:#DDE1E8; --bg-inverse:#151920; --overlay:rgba(21,25,32,.45); --text-primary:#151920; --text-secondary:#4F5868; --text-tertiary:#646E80; --text-disabled:#868FA0; --text-inverse:#FFFFFF; --text-on-brand:#FFFFFF; --text-brand:#2238B0; --border-subtle:#EEF0F4; --border-default:#DDE1E8; --border-strong:#C3C9D4; --border-control:#868FA0; --brand:#2A47DB; --brand-hover:#2238B0; --brand-pressed:#1E318A; --brand-soft:#EEF3FF; --brand-soft-text:#2238B0; --success:#1A6D49; --success-soft:#EEF8F2; --success-text:#16573C; --warning:#DB8114; --warning-soft:#FFF8EB; --warning-text:#763C13; --danger:#C42734; --danger-hover:#A11E2B; --danger-soft:#FFF1F1; --danger-text:#A11E2B; --text-on-danger:#FFFFFF; --info:#3D5FF0; --info-soft:#EEF3FF; --info-text:#1E318A; --focus-ring:#3D5FF0; --skeleton:#EEF0F4; --skeleton-shine:#F7F8FA; --shadow-xs:0 1px 2px rgba(21,25,32,.06); --shadow-sm:0 1px 3px rgba(21,25,32,.08), 0 1px 2px rgba(21,25,32,.04); --shadow-md:0 6px 16px -4px rgba(21,25,32,.12), 0 2px 4px rgba(21,25,32,.05); --shadow-lg:0 20px 40px -12px rgba(21,25,32,.22), 0 4px 10px rgba(21,25,32,.06); --r-xs:4px; --r-sm:6px; --r-md:10px; --r-lg:14px; --r-xl:20px; --r-full:999px; --font-sans:"Segoe UI Variable Text","Segoe UI",-apple-system,BlinkMacSystemFont,"Helvetica Neue","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif; --ease-spring:cubic-bezier(.34,1.56,.64,1); --pin:#DB8114; --pin-soft:#FFF8EB; --pin-line:#FAD58E; --pin-text:#763C13; --tag-blue:#3D5FF0; --tag-green:#25875A; --tag-teal:#0D8876; --tag-red:#E43D45; --tag-slate:#646E80; --toast-ok:#78C39B; --toast-err:#FC9A9B; --d-fast:140ms; --d-base:220ms; --d-slow:320ms; --ease-standard:cubic-bezier(.2,0,0,1); --ease-enter:cubic-bezier(.16,1,.3,1); --ease-exit:cubic-bezier(.4,0,1,1); }
+.frame[data-theme="dark"]{ --bg-page:#0F1218; --bg-surface:#181C25; --bg-subtle:#242A36; --bg-muted:#333A49; --bg-hover:#242A36; --bg-pressed:#333A49; --bg-inverse:#E9ECF2; --overlay:rgba(4,6,10,.66); --text-primary:#E9ECF2; --text-secondary:#A7B0C0; --text-tertiary:#8A95A9; --text-disabled:#5E687C; --text-inverse:#0F1218; --text-on-brand:#0F1218; --text-brand:#5FDFC5; --border-subtle:#242A36; --border-default:#333A49; --border-strong:#454E60; --border-control:#5E687C; --brand:#2CC8AB; --brand-hover:#5FDFC5; --brand-pressed:#14AA91; --brand-soft:#0F4740; --brand-soft-text:#9BEEDB; --success:#46A576; --success-soft:#0F3526; --success-text:#ACDCC0; --warning:#F09F2C; --warning-soft:#613213; --warning-text:#FAD58E; --danger:#F5676B; --danger-hover:#FC9A9B; --danger-soft:#6F1C27; --danger-text:#FFC4C4; --text-on-danger:#0F1218; --info:#8EA9FF; --info-soft:#1B2B66; --info-text:#BACCFF; --focus-ring:#5FDFC5; --skeleton:#242A36; --skeleton-shine:#333A49; --shadow-xs:0 1px 0 rgba(255,255,255,.04) inset; --shadow-sm:0 1px 0 rgba(255,255,255,.05) inset, 0 1px 3px rgba(0,0,0,.4); --shadow-md:0 1px 0 rgba(255,255,255,.05) inset, 0 10px 24px -6px rgba(0,0,0,.55); --shadow-lg:0 1px 0 rgba(255,255,255,.06) inset, 0 28px 56px -12px rgba(0,0,0,.7); --r-xs:4px; --r-sm:8px; --r-md:12px; --r-lg:16px; --r-xl:24px; --r-full:999px; --font-sans:"Segoe UI Variable Text","Segoe UI",-apple-system,BlinkMacSystemFont,"Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif; --ease-spring:cubic-bezier(.3,1.4,.5,1); --pin:#F6BA54; --pin-soft:rgba(246,186,84,.10); --pin-line:rgba(246,186,84,.28); --pin-text:#FAD58E; --tag-blue:#8EA9FF; --tag-green:#78C39B; --tag-teal:#5FDFC5; --tag-red:#FC9A9B; --tag-slate:#8A95A9; --toast-ok:#1A6D49; --toast-err:#C42734; color-scheme:dark; }
+@media (prefers-reduced-motion:reduce){ .frame{ --d-fast:1ms; --d-base:1ms; --d-slow:1ms; } .frame *{animation-duration:1ms !important;animation-iteration-count:1 !important} }
+
+/* ---------- Preview chrome (outside the app; not part of the design) ---------- */
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;font:14px/1.5 system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:#E6E8EC;color:#1C2028}
+.gb-bar{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:8px 14px;background:#14171D;color:#E9ECF2;font-size:12px;box-shadow:0 1px 0 rgba(255,255,255,.06)}
+.gb-bar .ttl{font-weight:700;margin-right:6px;white-space:nowrap}
+.gb-bar .grp{display:flex;gap:3px;align-items:center;flex-wrap:wrap}
+.gb-bar .grp>span{color:#8A95A9;margin-right:4px}
+.gb-bar button{font:inherit;color:inherit;background:transparent;border:1px solid #333A49;border-radius:999px;padding:3px 10px;min-height:28px;cursor:pointer;transition:background .14s,border-color .14s}
+.gb-bar button:hover{border-color:#5E687C}
+.gb-bar button[aria-pressed="true"]{background:#E9ECF2;color:#14171D;border-color:#E9ECF2}
+.gb-bar .hint{margin-left:auto;color:#8A95A9}
+.gb-bar .hint b{color:#E9ECF2;font-weight:600}
+.gb-stage{display:flex;justify-content:center;padding:28px 12px 48px;overflow-x:auto}
+@media (max-width:600px){.gb-bar{position:static}}
+.frame{position:relative;width:375px;min-height:720px;background:var(--bg-page);color:var(--text-primary);font-family:var(--font-sans);border-radius:28px;overflow:hidden;box-shadow:0 0 0 1px rgba(20,23,29,.12),0 30px 60px -20px rgba(20,23,29,.35);transition:width .25s cubic-bezier(.2,0,0,1),background var(--d-base),color var(--d-base)}
+.frame[data-w="1280"]{border-radius:14px;min-height:780px}
+[hidden]{display:none !important}
+html[data-loc="en"] .frame [data-lang="zh"],html[data-loc="zh"] .frame [data-lang="en"]{display:none !important}
+
+/* ---------- Components (same rules as the design system) ---------- */
+.frame button,.frame input{font:inherit;color:inherit}
+.ic{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.ic.sm{width:16px;height:16px}
+.btn{--b-bg:var(--bg-surface);--b-fg:var(--text-primary);--b-bd:var(--border-strong);display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:var(--r-md);border:1px solid var(--b-bd);background:var(--b-bg);color:var(--b-fg);font-weight:600;cursor:pointer;white-space:nowrap;transition:background-color var(--d-fast) var(--ease-standard),box-shadow var(--d-fast),transform var(--d-base) var(--ease-spring)}
+.btn.sm{min-height:34px;padding:0 12px;font-size:13px}
+.btn-primary{--b-bg:var(--brand);--b-fg:var(--text-on-brand);--b-bd:transparent}
+.btn-ghost{--b-bg:transparent;--b-fg:var(--text-brand);--b-bd:transparent}
+@media (hover:hover){.btn-primary:hover{--b-bg:var(--brand-hover)}.btn-secondary:hover{--b-bg:var(--bg-hover)}.btn-ghost:hover{--b-bg:var(--brand-soft)}}
+.btn:active{transform:scale(.96);transition-duration:80ms}
+.btn-primary:active{--b-bg:var(--brand-pressed)}
+.btn:focus-visible,.iconbtn:focus-visible,.pinbtn:focus-visible,.seg button:focus-visible{outline:none;box-shadow:0 0 0 2px var(--bg-page),0 0 0 4px var(--focus-ring)}
+.btn:disabled{--b-bg:var(--bg-muted);--b-fg:var(--text-disabled);--b-bd:transparent;cursor:not-allowed;transform:none}
+.btn[aria-busy="true"]{cursor:progress;transform:none}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.iconbtn{display:inline-grid;place-items:center;width:44px;height:44px;border:0;border-radius:var(--r-full);background:transparent;color:var(--text-secondary);cursor:pointer;transition:background var(--d-fast),color var(--d-fast)}
+@media (hover:hover){.iconbtn:hover{background:var(--bg-hover);color:var(--text-primary)}}
+.iconbtn:active{background:var(--bg-pressed)}
+.seg{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:3px;border-radius:calc(var(--r-md) + 2px);background:var(--bg-subtle)}
+.seg button{position:relative;z-index:1;border:0;background:transparent;height:34px;padding:0 12px;border-radius:var(--r-md);font-size:13px;font-weight:600;color:var(--text-secondary);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.seg button[aria-pressed="true"]{color:var(--text-primary);background:var(--bg-surface);box-shadow:var(--shadow-sm)}
+.frame[data-theme="dark"] .seg button[aria-pressed="true"]{background:var(--bg-muted)}
+.input{width:100%;height:40px;padding:0 12px 0 38px;border-radius:var(--r-md);border:1px solid var(--border-default);background:var(--bg-surface);color:var(--text-primary);outline:none;transition:border-color var(--d-fast),box-shadow var(--d-fast)}
+.input::placeholder{color:var(--text-tertiary)}
+.input:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+.search{position:relative}.search .ic{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--text-tertiary);pointer-events:none}
+.sk{position:relative;overflow:hidden;background:var(--skeleton);border-radius:var(--r-sm)}
+.sk::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,var(--skeleton-shine),transparent);animation:shimmer 1.4s ease-in-out infinite}
+@keyframes shimmer{to{transform:translateX(100%)}}
+.toast{position:absolute;left:50%;bottom:24px;z-index:30;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100% - 32px);min-height:48px;padding:6px 6px 6px 14px;border-radius:var(--r-lg);background:var(--bg-inverse);color:var(--text-inverse);box-shadow:var(--shadow-lg);font-size:14px;transform:translateX(-50%);animation:toastIn var(--d-slow) var(--ease-spring) both}
+.toast .ic.ok{color:var(--toast-ok)}.toast .ic.err{color:var(--toast-err)}.toast .ic.warn{color:var(--pin)}
+.toast button{border:0;background:transparent;color:inherit;font-weight:700;min-height:36px;padding:0 10px;border-radius:var(--r-sm);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.toast button:hover{background:rgba(127,127,127,.22)}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,14px) scale(.96)}to{opacity:1;transform:translate(-50%,0)}}
+.state{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:56px 24px}
+.state h2{margin:6px 0 0;font-size:19px;line-height:26px}
+.state p{margin:0;max-width:300px;color:var(--text-secondary);font-size:14px}
+.state .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;justify-content:center}
+.state code{font-size:11px;color:var(--text-tertiary)}
+.illu{width:132px;height:100px}
+.illu .a{fill:var(--brand-soft)}.illu .b{fill:var(--bg-surface);stroke:var(--border-strong);stroke-width:1.5}.illu .e{stroke:var(--border-strong);stroke-width:1.5;fill:none;stroke-linecap:round}.illu .p{fill:var(--pin)}
+.illu.bad .a{fill:var(--danger-soft)}.illu.bad .e{stroke:var(--danger)}
+.scrim{position:absolute;inset:0;z-index:40;background:var(--overlay);animation:fade var(--d-base) var(--ease-standard) both}
+@keyframes fade{from{opacity:0}}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:41;background:var(--bg-surface);border-radius:var(--r-xl) var(--r-xl) 0 0;padding:10px 20px 28px;box-shadow:var(--shadow-lg);animation:sheetIn var(--d-slow) var(--ease-enter) both}
+.sheet::before{content:"";display:block;width:36px;height:4px;border-radius:2px;background:var(--border-strong);margin:0 auto 14px}
+@keyframes sheetIn{from{transform:translateY(100%)}}
+.frame[data-w="1280"] .sheet{left:16px;right:auto;bottom:72px;width:300px;border-radius:var(--r-lg);padding:16px;animation:popIn var(--d-base) var(--ease-spring) both;transform-origin:bottom left}
+.frame[data-w="1280"] .sheet::before{display:none}
+.frame[data-w="1280"] .scrim{background:transparent}
+@keyframes popIn{from{opacity:0;transform:scale(.94) translateY(6px)}}
+.sheet h3{margin:0 0 14px;font-size:17px}
+.set-row{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.set-row>span{font-size:13px;font-weight:600;color:var(--text-secondary)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+</style>
+<style>
+/* ---------- Note-pinning screen ---------- */
+.app{display:flex;flex-direction:column;min-height:720px;position:relative}
+.sbar{display:flex;justify-content:space-between;align-items:center;padding:12px 24px 4px;font-size:13px;font-weight:600}
+.sbar i{display:inline-block;width:22px;height:11px;border:1.5px solid currentColor;border-radius:3px;position:relative;opacity:.85}
+.sbar i::after{content:"";position:absolute;inset:1.5px 5px 1.5px 1.5px;background:currentColor;border-radius:1px}
+.frame[data-w="1280"] .sbar{display:none}
+.hdr{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;padding:8px 16px 4px 20px}
+.hdr h1{margin:0;font-size:30px;line-height:36px;letter-spacing:-.02em;font-weight:720}
+.hdr .sub{font-size:13px;color:var(--text-tertiary)}
+.hdr .tools{display:flex;margin-right:-6px}
+.pad{padding:8px 16px 120px}
+.sec-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:18px 4px 8px;font-size:13px;font-weight:650;color:var(--text-secondary)}
+.sec-h .l{display:flex;align-items:center;gap:6px}
+.meter{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--pin-text);font-variant-numeric:tabular-nums}
+.meter .dots{display:flex;gap:2px}
+.meter .dots i{width:5px;height:12px;border-radius:2px;background:var(--pin-line);transition:background var(--d-base)}
+.meter .dots i.on{background:var(--pin)}
+.meter.full{color:var(--danger-text)}
+.meter.full .dots i.on{background:var(--danger)}
+.pinned{border-radius:var(--r-xl);background:var(--pin-soft);border:1px solid var(--pin-line);padding:6px}
+.pinned .note{border-color:transparent;box-shadow:var(--shadow-xs)}
+.pinned .note+.note{margin-top:6px}
+.more{display:flex;justify-content:center;margin-top:4px}
+.more button{border:0;background:transparent;color:var(--pin-text);font-weight:600;font-size:13px;min-height:36px;padding:0 12px;border-radius:var(--r-full);cursor:pointer}
+.more button:hover{background:var(--pin-line)}
+.list .note+.note{margin-top:8px}
+.note{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:2px 6px;align-items:start;padding:12px 4px 12px 14px;border-radius:var(--r-lg);background:var(--bg-surface);border:1px solid var(--border-default);cursor:pointer;transition:border-color var(--d-fast),box-shadow var(--d-fast),background var(--d-fast)}
+@media (hover:hover){.note:hover{border-color:var(--border-strong);box-shadow:var(--shadow-sm)}}
+.note.sel{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand)}
+.note.in{animation:fadeUp var(--d-slow) var(--ease-enter) both}
+.note.shake{animation:shake .36s var(--ease-standard)}
+.note .t{font-weight:650;font-size:15px;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.note .s{grid-column:1;font-size:13px;line-height:19px;color:var(--text-secondary);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.note .m{grid-column:1;display:flex;align-items:center;gap:10px;margin-top:6px;font-size:12px;color:var(--text-tertiary)}
+.tag{display:inline-flex;align-items:center;gap:5px;font-weight:600;color:var(--text-secondary)}
+.tag::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c,var(--tag-slate))}
+.pinbtn{grid-row:1/3;grid-column:2;align-self:start;display:grid;place-items:center;width:44px;height:44px;margin-top:-8px;border:0;border-radius:var(--r-full);background:transparent;color:var(--text-tertiary);cursor:pointer;transition:background var(--d-fast),color var(--d-fast),transform var(--d-slow) var(--ease-spring)}
+@media (hover:hover){.pinbtn:hover{background:var(--bg-hover);color:var(--text-primary)}}
+.pinbtn:active{transform:scale(.88)}
+.pinbtn[aria-pressed="true"]{color:var(--pin)}
+.pinbtn[aria-pressed="true"] .ic{fill:var(--pin)}
+.pinbtn.pop{animation:pinPop .42s var(--ease-spring)}
+@keyframes pinPop{40%{transform:scale(1.28) rotate(-14deg)}}
+.pinbtn.denied{color:var(--danger);background:var(--danger-soft)}
+.pinbtn[aria-busy="true"]{color:var(--text-tertiary)}
+.fab{position:absolute;right:18px;bottom:28px;z-index:20;width:56px;height:56px;border-radius:18px;border:0;background:var(--brand);color:var(--text-on-brand);display:grid;place-items:center;box-shadow:var(--shadow-lg);cursor:pointer;transition:transform var(--d-base) var(--ease-spring),background var(--d-fast)}
+.fab:hover{background:var(--brand-hover)}.fab:active{transform:scale(.92)}
+.fab .ic{width:24px;height:24px;stroke-width:2.2}
+.frame[data-state="empty"] .fab,.frame[data-state="error"] .fab,.frame[data-state="loading"] .fab{display:none}
+.skn{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:var(--r-lg);background:var(--bg-surface);border:1px solid var(--border-subtle)}
+.skn+.skn{margin-top:8px}
+.side,.editor{display:none}
+.frame[data-w="1280"] .app{display:grid;grid-template-columns:236px 400px minmax(0,1fr);min-height:780px}
+.frame[data-w="1280"] .side{display:flex;flex-direction:column;gap:2px;padding:20px 12px 16px;background:var(--bg-surface);border-right:1px solid var(--border-default)}
+.frame[data-w="1280"] .main{border-right:1px solid var(--border-default);min-width:0;overflow:hidden;position:relative}
+.frame[data-w="1280"] .editor{display:flex;flex-direction:column;background:var(--bg-surface);min-width:0}
+.frame[data-w="1280"] .fab,.frame[data-w="1280"] .hdr .tools .gear{display:none}
+.frame[data-w="1280"] .hdr{padding:22px 16px 4px 20px}
+.frame[data-w="1280"] .hdr h1{font-size:24px;line-height:30px}
+.frame[data-w="1280"] .pad{padding:8px 16px 40px}
+.side .mk{display:flex;align-items:center;gap:10px;padding:2px 10px 18px;font-weight:700;font-size:15px}
+.side .mk i{width:22px;height:22px;border-radius:7px;background:var(--brand);box-shadow:inset -7px -7px 0 var(--pin)}
+.side .btn{margin:0 4px 14px}
+.side a{display:flex;align-items:center;gap:10px;min-height:38px;padding:0 10px;border-radius:var(--r-md);color:var(--text-secondary);text-decoration:none;font-size:14px;font-weight:500}
+.side a:hover{background:var(--bg-hover);color:var(--text-primary)}
+.side a.on{background:var(--brand-soft);color:var(--brand-soft-text);font-weight:600}
+.side a .c{margin-left:auto;font-size:12px;color:var(--text-tertiary);font-variant-numeric:tabular-nums}
+.side .lab{margin:18px 10px 6px;font-size:12px;font-weight:600;color:var(--text-tertiary)}
+.side .foot{margin-top:auto;display:flex;align-items:center;gap:10px;padding:10px 6px 0;border-top:1px solid var(--border-subtle)}
+.side .foot .who{flex:1;min-width:0;font-size:13px}.side .foot .who small{display:block;color:var(--text-tertiary);font-size:12px}
+.avatar{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--brand-soft);color:var(--brand-soft-text);font-size:12px;font-weight:700;flex:none}
+.ed-bar{display:flex;align-items:center;gap:4px;padding:14px 20px;border-bottom:1px solid var(--border-subtle);color:var(--text-tertiary);font-size:12px}
+.ed-bar .sp{flex:1}
+.ed-body{padding:32px 48px;max-width:720px;animation:fadeUp var(--d-slow) var(--ease-enter) both}
+.ed-body h2{margin:0 0 6px;font-size:28px;line-height:36px;letter-spacing:-.02em}
+.ed-body .m{display:flex;gap:14px;align-items:center;margin-bottom:22px;font-size:13px;color:var(--text-tertiary)}
+.ed-body p{margin:0 0 14px;font-size:15px;line-height:26px}
+.pinchip{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border-radius:var(--r-full);border:1px solid var(--border-default);background:var(--bg-surface);font-size:13px;font-weight:600;color:var(--text-secondary);cursor:pointer;transition:background var(--d-fast),color var(--d-fast),border-color var(--d-fast)}
+.pinchip[aria-pressed="true"]{background:var(--pin-soft);border-color:var(--pin-line);color:var(--pin-text)}
+.pinchip[aria-pressed="true"] .ic{fill:var(--pin);color:var(--pin)}
+.ed-empty{margin:auto;text-align:center;color:var(--text-tertiary);font-size:14px;padding:40px}
+</style>
+</head>
+<body data-widths="375 1280" data-themes="light dark" data-locales="en zh" data-states="normal loading empty error pin-limit pin-failed" data-in-app="theme loc">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M9 4h6l-1 6 4 3v2H6v-2l4-3-1-6Z"/><path d="M12 15v5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5 2.5 20h19L12 3.5Z"/><path d="M12 10v4.5M12 17.5v.01"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16.5 9.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-notes" viewBox="0 0 24 24"><rect x="4.5" y="3.5" width="15" height="17" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></symbol>
+</svg>
+<div class="gb-bar" id="gb-bar"></div>
+<div class="gb-stage"><div class="frame" id="frame">
+  <div class="app">
+    <aside class="side" aria-label="Sidebar">
+      <div class="mk"><i></i><span data-lang="en">Notes</span><span data-lang="zh">笔记</span></div>
+      <button class="btn btn-primary" type="button"><svg class="ic sm"><use href="#i-plus"/></svg><span data-lang="en">New note</span><span data-lang="zh">新建笔记</span></button>
+      <a href="#" class="on" data-nop><svg class="ic sm"><use href="#i-notes"/></svg><span data-lang="en">All notes</span><span data-lang="zh">全部笔记</span><span class="c">48</span></a>
+      <a href="#" data-nop><svg class="ic sm"><use href="#i-pin"/></svg><span data-lang="en">Pinned</span><span data-lang="zh">已置顶</span><span class="c" data-count="pinned">3</span></a>
+      <a href="#" data-nop><svg class="ic sm"><use href="#i-trash"/></svg><span data-lang="en">Recently deleted</span><span data-lang="zh">最近删除</span><span class="c">2</span></a>
+      <div class="lab"><span data-lang="en">Tags</span><span data-lang="zh">标签</span></div>
+      <a href="#" data-nop><span class="tag" style="--c:var(--tag-teal)"></span><span data-lang="en">Work</span><span data-lang="zh">工作</span><span class="c">17</span></a>
+      <a href="#" data-nop><span class="tag" style="--c:var(--tag-green)"></span><span data-lang="en">Home</span><span data-lang="zh">家里</span><span class="c">12</span></a>
+      <a href="#" data-nop><span class="tag" style="--c:var(--tag-blue)"></span><span data-lang="en">Travel</span><span data-lang="zh">出行</span><span class="c">6</span></a>
+      <a href="#" data-nop><span class="tag" style="--c:var(--tag-red)"></span><span data-lang="en">Health</span><span data-lang="zh">健康</span><span class="c">4</span></a>
+      <div class="foot"><span class="avatar">AM</span><span class="who">Alex Morgan<small><span data-lang="en">Synced just now</span><span data-lang="zh">刚刚已同步</span></small></span>
+        <button class="iconbtn" type="button" data-act="settings" aria-label="Settings"><svg class="ic"><use href="#i-gear"/></svg></button></div>
+    </aside>
+    <main class="main">
+      <div class="sbar" aria-hidden="true"><span>9:41</span><i></i></div>
+      <header class="hdr">
+        <div><h1><span data-lang="en">Notes</span><span data-lang="zh">笔记</span></h1>
+          <div class="sub" data-when-state="normal pin-limit pin-failed"><span data-lang="en">48 notes</span><span data-lang="zh">48 条笔记</span></div></div>
+        <div class="tools"><button class="iconbtn gear" type="button" data-act="settings" aria-label="Settings"><svg class="ic"><use href="#i-gear"/></svg></button></div>
+      </header>
+      <div class="pad">
+        <div class="search" data-when-state="normal pin-limit pin-failed loading"><svg class="ic sm"><use href="#i-search"/></svg><input class="input" type="search" placeholder="Search notes · 搜索笔记" aria-label="Search notes"></div>
+        <div data-when-state="normal pin-limit pin-failed" id="lists"></div>
+        <div data-when-state="loading" aria-busy="true" aria-label="Loading">
+          <div class="sec-h"><span class="sk" style="width:84px;height:12px"></span><span class="sk" style="width:60px;height:12px"></span></div>
+          <div class="pinned" style="background:transparent;border-style:dashed;border-color:var(--border-default)"><div class="skn"><span class="sk" style="height:14px;width:62%"></span><span class="sk" style="height:11px;width:94%"></span><span class="sk" style="height:10px;width:30%"></span></div></div>
+          <div class="sec-h"><span class="sk" style="width:70px;height:12px"></span></div>
+          <div class="skn"><span class="sk" style="height:14px;width:48%"></span><span class="sk" style="height:11px;width:90%"></span><span class="sk" style="height:11px;width:70%"></span></div>
+          <div class="skn"><span class="sk" style="height:14px;width:66%"></span><span class="sk" style="height:11px;width:84%"></span><span class="sk" style="height:10px;width:28%"></span></div>
+          <div class="skn"><span class="sk" style="height:14px;width:40%"></span><span class="sk" style="height:11px;width:92%"></span><span class="sk" style="height:10px;width:34%"></span></div>
+        </div>
+        <div class="state" data-when-state="empty">
+          <svg class="illu" viewBox="0 0 132 100" aria-hidden="true"><ellipse class="a" cx="66" cy="88" rx="54" ry="9"/><rect class="b" x="30" y="16" width="64" height="70" rx="9"/><path class="e" d="M42 36h40M42 48h40M42 60h24"/><g transform="translate(92 12) rotate(18)"><path class="p" d="M-6 0h12l-2 11 7 5v4h-22v-4l7-5-2-11Z"/></g></svg>
+          <h2><span data-lang="en">No notes yet</span><span data-lang="zh">还没有笔记</span></h2>
+          <p><span data-lang="en">Write your first one. Pin up to 10 notes and they stay at the top on every device.</span><span data-lang="zh">先写第一条吧。最多可以置顶 10 条，置顶的笔记在所有设备上都排在最前面。</span></p>
+          <div class="acts"><button class="btn btn-primary" type="button"><svg class="ic sm"><use href="#i-plus"/></svg><span data-lang="en">New note</span><span data-lang="zh">新建笔记</span></button></div>
+        </div>
+        <div class="state" data-when-state="error" role="alert">
+          <svg class="illu bad" viewBox="0 0 132 100" aria-hidden="true"><ellipse class="a" cx="66" cy="88" rx="54" ry="9"/><path class="b" d="M34 66a20 20 0 0 1 5-39 24 24 0 0 1 46-3 18 18 0 0 1 13 42Z"/><path class="e" d="M56 38l20 20M76 38 56 58"/></svg>
+          <h2><span data-lang="en">Couldn't load your notes</span><span data-lang="zh">笔记没有加载出来</span></h2>
+          <p><span data-lang="en">Check your connection and try again. Notes saved on this device are safe.</span><span data-lang="zh">请检查网络后重试。这台设备上已保存的笔记不会丢。</span></p>
+          <div class="acts"><button class="btn btn-primary" type="button" data-act="retry"><svg class="ic sm"><use href="#i-refresh"/></svg><span data-lang="en">Try again</span><span data-lang="zh">重试</span></button></div>
+          <code>NET_OFFLINE · 14:02</code>
+        </div>
+      </div>
+      <button class="fab" type="button" aria-label="New note"><svg class="ic"><use href="#i-plus"/></svg></button>
+    </main>
+    <section class="editor" aria-label="Note" id="editor"></section>
+  </div>
+  <div id="overlay"></div>
+  <div id="toasts" aria-live="polite"></div>
+</div></div>
+<script>
+/* ---------- Preview engine (shared by every spec prototype; no need to edit) ----------
+   Options come from <body data-widths data-themes data-locales data-states>.
+   Keys listed in data-in-app (e.g. "theme loc") get their switch inside the app instead of the bar:
+   any element with data-set="theme" data-v="dark" sets that value. The cell lives in the URL hash. */
+(function () {
+  var b = document.body, frame = document.getElementById('frame'), bar = document.getElementById('gb-bar'), stage = document.querySelector('.gb-stage');
+  if (!frame) return;
+  var groups = [['w', 'width', b.getAttribute('data-widths')], ['theme', 'theme', b.getAttribute('data-themes')],
+                ['loc', 'language', b.getAttribute('data-locales')], ['state', 'state', b.getAttribute('data-states')]];
+  var inApp = (b.getAttribute('data-in-app') || '').split(/\s+/).filter(Boolean);
+  var cur = {}, listeners = [];
+  groups.forEach(function (g) { g[2] = (g[2] || '').split(/\s+/).filter(Boolean); cur[g[0]] = g[2][0] || ''; });
+  var hash = '';
+  try { hash = String(location.hash || '').slice(1); } catch (e) { hash = ''; }
+  hash.split('&').forEach(function (kv) {
+    var p = kv.split('='); if (p.length !== 2) return;
+    var k = p[0], v = decodeURIComponent(p[1]);
+    groups.forEach(function (g) { if (g[0] === k && g[2].indexOf(v) >= 0) cur[k] = v; });
+  });
+  if (bar) {
+    var t = document.createElement('span'); t.className = 'ttl'; t.textContent = document.title; bar.appendChild(t);
+    groups.forEach(function (g) {
+      if (!g[2].length || inApp.indexOf(g[0]) >= 0 && g[0] !== 'loc') return;
+      var wrap = document.createElement('div'); wrap.className = 'grp';
+      var lab = document.createElement('span'); lab.textContent = g[1]; wrap.appendChild(lab);
+      g[2].forEach(function (v) {
+        var btn = document.createElement('button'); btn.type = 'button'; btn.textContent = v;
+        btn.setAttribute('data-set', g[0]); btn.setAttribute('data-v', v); wrap.appendChild(btn);
+      });
+      bar.appendChild(wrap);
+    });
+    var hint = document.createElement('span'); hint.className = 'hint'; hint.id = 'gb-hint'; bar.appendChild(hint);
+  }
+  function fit() {
+    if (!stage) return;
+    var avail = stage.clientWidth - 24, w = Number(cur.w) || 375, z = Math.min(1, avail / w);
+    frame.style.zoom = z < 1 ? String(Math.max(0.25, z)) : '';
+  }
+  function apply() {
+    frame.style.width = (Number(cur.w) || 375) + 'px';
+    frame.setAttribute('data-w', cur.w); frame.setAttribute('data-theme', cur.theme || 'light'); frame.setAttribute('data-state', cur.state);
+    document.documentElement.setAttribute('data-loc', cur.loc || 'en');
+    document.documentElement.lang = cur.loc === 'zh' ? 'zh-CN' : (cur.loc || 'en');
+    Array.prototype.forEach.call(document.querySelectorAll('[data-when-state]'), function (e) {
+      e.hidden = e.getAttribute('data-when-state').split(/\s+/).indexOf(cur.state) < 0;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-set]'), function (btn) {
+      btn.setAttribute('aria-pressed', String(cur[btn.getAttribute('data-set')] === btn.getAttribute('data-v')));
+    });
+    var hint = document.getElementById('gb-hint');
+    if (hint && inApp.length) hint.innerHTML = 'theme <b>' + cur.theme + '</b> · switch it in the app\u2019s settings (gear)';
+    fit();
+    // Sandboxed previews (iframes, file viewers) can forbid history changes; the deep link is optional there.
+    var q = groups.map(function (g) { return g[0] + '=' + encodeURIComponent(cur[g[0]]); }).join('&');
+    try { history.replaceState(null, '', '#' + q); } catch (e) { /* ignore */ }
+    listeners.forEach(function (fn) { try { fn(cur); } catch (e) { if (window.console) console.error(e); } });
+  }
+  function set(k, v) {
+    var g = groups.filter(function (x) { return x[0] === k; })[0];
+    if (!g || g[2].indexOf(v) < 0) return;
+    cur[k] = v; apply();
+  }
+  document.addEventListener('click', function (ev) {
+    var el = ev.target && ev.target.closest ? ev.target.closest('[data-set]') : null;
+    if (el) set(el.getAttribute('data-set'), el.getAttribute('data-v'));
+  });
+  window.addEventListener('resize', fit);
+  window.GB = { cur: cur, set: set, apply: apply, onApply: function (fn) { if (typeof fn === 'function') listeners.push(fn); } };
+  apply();
+})();
+</script>
+<script>
+/* ---------- Note-pinning screen logic (fixtures only; no network) ---------- */
+(function () {
+  var GB = window.GB, lists = document.getElementById('lists'), editor = document.getElementById('editor'),
+      overlay = document.getElementById('overlay'), toasts = document.getElementById('toasts'), frame = document.getElementById('frame');
+  if (!GB || !lists || !frame) return;
+  var LIMIT = 10;
+  function L(en, zh) { return '<span data-lang="en">' + en + '</span><span data-lang="zh">' + zh + '</span>'; }
+  function ic(id, cls) { return '<svg class="ic' + (cls ? ' ' + cls : '') + '"><use href="#i-' + id + '"/></svg>'; }
+  var TAG = { work: ['Work', '工作', 'teal'], home: ['Home', '家里', 'green'], travel: ['Travel', '出行', 'blue'], health: ['Health', '健康', 'red'], reading: ['Reading', '读书', 'slate'] };
+  var NOTES = [
+    { id: 1, tag: 'travel', t: ['Flight QF 128 · seat 42K', 'QF 128 航班 · 座位 42K'], s: ['Sydney → Shanghai, Fri 9 Jan, departs 10:35. Gate opens 09:50 at T1. Booking ref 7XK2QP.', '悉尼 → 上海，1 月 9 日周五 10:35 起飞，T1 登机口 09:50 开放。订座号 7XK2QP。'], e: ['2 h ago', '2 小时前'] },
+    { id: 2, tag: 'home', t: ['Weekly groceries and the very long list of things we always forget', '每周采购清单，以及我们每次都会忘的那一长串东西'], s: ['Oat milk ×2, eggs, coriander, dishwasher tablets, AA batteries, the good coffee (not the decaf)…', '燕麦奶 ×2、鸡蛋、香菜、洗碗块、5 号电池、那款好喝的咖啡（不是低因的）……'], e: ['yesterday', '昨天'] },
+    { id: 3, tag: 'work', t: ['Q1 goals — draft 3', '第一季度目标（第三稿）'], s: ['Ship offline mode · run 12 customer interviews · get cold start under 1.5 s on mid-range phones.', '上线离线模式 · 完成 12 场用户访谈 · 中端手机冷启动低于 1.5 秒。'], e: ['Monday', '周一'] },
+    { id: 4, tag: 'work', t: ['Ideas for the team offsite', '团建活动想法'], s: ['Half-day pottery class? Ask Priya about the venue by the river; budget about ¥180 per person.', '半天陶艺课？问问 Priya 河边那个场地；预算每人 180 元左右。'], e: ['3 days ago', '3 天前'] },
+    { id: 5, tag: 'reading', t: ['Reading notes: The Design of Everyday Things, ch. 3', '读书笔记：《设计心理学》第三章'], s: ['"Knowledge in the head and in the world." Constraints beat instructions — compare with the door examples in ch. 1.', '「头脑中的知识与外部世界的知识」。约束比说明更有效——和第一章门的例子对照着看。'], e: ['last week', '上周'] },
+    { id: 6, tag: 'health', t: ['Dentist — 14 Jan, 15:30', '牙医预约 · 1 月 14 日 15:30'], s: ['Dr. Chen, room 702. Bring the insurance card and last year\u2019s X-ray.', '陈医生，702 室。带上医保卡和去年的 X 光片。'], e: ['last week', '上周'] },
+    { id: 7, tag: 'home', t: ['Wi-Fi at the cabin', '小木屋的 Wi-Fi'], s: ['Network: Pinewood-5G. The password is on the fridge magnet, not in this note.', '网络名 Pinewood-5G。密码在冰箱贴上，不写在这里。'], e: ['12 Dec', '12 月 12 日'] },
+    { id: 8, tag: 'home', t: ['Recipe: miso salmon', '菜谱：味噌三文鱼'], s: ['2 tbsp white miso, 1 tbsp mirin, 1 tsp honey. Marinate 30 min, 200 °C for 12 min.', '白味噌 2 大勺、味醂 1 大勺、蜂蜜 1 小勺。腌 30 分钟，200 °C 烤 12 分钟。'], e: ['3 Dec', '12 月 3 日'] },
+    { id: 9, tag: 'travel', t: ['Passport renewals (family)', '护照续签（全家）'], s: ['Mine expires Jun 2026. Photos 33 × 48 mm, white background. Book at the post office.', '我的 2026 年 6 月到期。照片 33 × 48 毫米白底，在邮局预约。'], e: ['28 Nov', '11 月 28 日'] },
+    { id: 10, tag: 'work', t: ['1:1 with Sam — topics', '和 Sam 一对一 · 要聊的'], s: ['Promotion timeline, on-call rotation in Feb, the flaky sync test.', '晋升时间表、2 月值班轮换、那个时好时坏的同步测试。'], e: ['20 Nov', '11 月 20 日'] },
+    { id: 11, tag: 'home', t: ['Parking spot B2-117', '车位 B2-117'], s: ['Level B2, near lift C. Access card ends in 4410.', 'B2 层，C 电梯旁。门禁卡尾号 4410。'], e: ['2 Nov', '11 月 2 日'] },
+    { id: 12, tag: 'reading', t: ['Gift ideas 2026', '2026 礼物清单'], s: ['Mum: gardening gloves + seed set. Leo: the dinosaur atlas. Jo: concert tickets in March.', '妈妈：园艺手套和种子套装。Leo：恐龙地图集。Jo：三月的演唱会票。'], e: ['1 Nov', '11 月 1 日'] }
+  ];
+  var BY = {}; NOTES.forEach(function (n) { BY[n.id] = n; });
+  var pins = [], sel = 1, showAll = false, lastState = null, target = 4;
+
+  function basePins(state) { return state === 'pin-limit' ? [1, 2, 3, 5, 6, 7, 8, 9, 10, 12] : [1, 2, 3]; }
+  function noteHTML(n, pinned, extra) {
+    var tg = TAG[n.tag] || TAG.reading;
+    return '<div class="note' + (n.id === sel ? ' sel' : '') + (extra || '') + '" data-note="' + n.id + '" role="button" tabindex="0">' +
+      '<div class="t">' + L(n.t[0], n.t[1]) + '</div>' +
+      '<button class="pinbtn" type="button" data-pin="' + n.id + '" aria-pressed="' + pinned + '" aria-label="' + (pinned ? 'Unpin' : 'Pin') + '">' + ic('pin') + '</button>' +
+      '<div class="s">' + L(n.s[0], n.s[1]) + '</div>' +
+      '<div class="m"><span class="tag" style="--c:var(--tag-' + tg[2] + ')">' + L(tg[0], tg[1]) + '</span><span>' + L('Edited ' + n.e[0], n.e[1] + '编辑') + '</span></div></div>';
+  }
+  function meter(n) {
+    var d = ''; for (var i = 0; i < LIMIT; i++) d += '<i class="' + (i < n ? 'on' : '') + '"></i>';
+    return '<span class="meter' + (n >= LIMIT ? ' full' : '') + '" title="' + n + ' / ' + LIMIT + '"><span class="dots">' + d + '</span>' + n + ' / ' + LIMIT + '</span>';
+  }
+  function render(animId) {
+    var wide = GB.cur.w === '1280';
+    var pinnedNotes = pins.map(function (id) { return BY[id]; }).filter(Boolean);
+    var rest = NOTES.filter(function (n) { return pins.indexOf(n.id) < 0; });
+    var cap = wide || showAll || pinnedNotes.length <= 5 ? pinnedNotes.length : 3;
+    var h = '';
+    if (pinnedNotes.length) {
+      h += '<div class="sec-h"><span class="l">' + ic('pin', 'sm') + L('Pinned', '已置顶') + '</span>' + meter(pinnedNotes.length) + '</div><div class="pinned">' +
+        pinnedNotes.slice(0, cap).map(function (n) { return noteHTML(n, true, n.id === animId ? ' in' : ''); }).join('') + '</div>';
+      if (pinnedNotes.length > cap) h += '<div class="more"><button type="button" data-act="more">' + L('Show ' + (pinnedNotes.length - cap) + ' more pinned', '再显示 ' + (pinnedNotes.length - cap) + ' 条置顶') + '</button></div>';
+      else if (showAll && !wide && pinnedNotes.length > 5) h += '<div class="more"><button type="button" data-act="more">' + L('Show fewer', '收起') + '</button></div>';
+    }
+    h += '<div class="sec-h"><span class="l">' + L('All notes', '全部笔记') + '</span><span class="faint" style="font-weight:500;font-size:12px;color:var(--text-tertiary)">' + L('Newest first', '最近编辑在前') + '</span></div><div class="list">' +
+      rest.map(function (n) { return noteHTML(n, false, (n.id === animId ? ' in' : '') + (GB.cur.state === 'pin-limit' && n.id === target && lastShake ? ' shake' : '')); }).join('') + '</div>';
+    lists.innerHTML = h;
+    lastShake = false;
+    var pc = document.querySelector('[data-count="pinned"]'); if (pc) pc.textContent = String(pinnedNotes.length);
+    renderEditor();
+  }
+  var lastShake = false;
+  function renderEditor() {
+    if (!editor) return;
+    var st = GB.cur.state;
+    if (st === 'loading') { editor.innerHTML = '<div class="ed-body" style="width:100%"><span class="sk" style="display:block;height:28px;width:55%"></span><span class="sk" style="display:block;height:12px;width:30%;margin:14px 0 28px"></span><span class="sk" style="display:block;height:13px;width:92%;margin-bottom:10px"></span><span class="sk" style="display:block;height:13px;width:86%;margin-bottom:10px"></span><span class="sk" style="display:block;height:13px;width:60%"></span></div>'; return; }
+    if (st === 'empty' || st === 'error') { editor.innerHTML = '<div class="ed-empty">' + L(st === 'empty' ? 'Your notes will open here.' : 'Nothing to show until your notes load.', st === 'empty' ? '笔记会在这里打开。' : '笔记加载后会显示在这里。') + '</div>'; return; }
+    var n = BY[sel] || NOTES[0], pinned = pins.indexOf(n.id) >= 0, tg = TAG[n.tag] || TAG.reading;
+    editor.innerHTML = '<div class="ed-bar"><span>' + L('Edited ' + n.e[0], n.e[1] + '编辑') + ' · ' + L('Synced', '已同步') + '</span><span class="sp"></span>' +
+      '<button class="pinchip" type="button" data-pin="' + n.id + '" aria-pressed="' + pinned + '">' + ic('pin', 'sm') + (pinned ? L('Pinned', '已置顶') : L('Pin to top', '置顶')) + '</button>' +
+      '<button class="iconbtn" type="button" aria-label="Delete">' + ic('trash') + '</button></div>' +
+      '<article class="ed-body" data-ed="' + n.id + '"><h2>' + L(n.t[0], n.t[1]) + '</h2><div class="m"><span class="tag" style="--c:var(--tag-' + tg[2] + ')">' + L(tg[0], tg[1]) + '</span><span>' + L('248 words', '248 字') + '</span></div>' +
+      '<p>' + L(n.s[0], n.s[1]) + '</p><p style="color:var(--text-secondary)">' + L('Pinned notes keep their edit time: pinning or unpinning never moves a note within its section.', '置顶不会改动编辑时间：置顶或取消置顶都不会改变笔记在本区里的位置。') + '</p></article>';
+  }
+  function toast(kind, html, actions, persist) {
+    if (!toasts) return;
+    toasts.innerHTML = '';
+    var t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', kind === 'err' ? 'alert' : 'status');
+    t.innerHTML = ic(kind === 'ok' ? 'ok' : 'alert', kind) + '<span>' + html + '</span>' + (actions || '');
+    toasts.appendChild(t);
+    clearTimeout(toast._t);
+    if (!persist) toast._t = setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 2800);
+  }
+  function stateToasts() {
+    var st = GB.cur.state, n = BY[target];
+    if (!toasts) return;
+    if (st === 'pin-limit') toast('warn', L('You can pin up to 10 notes. Unpin one to make room.', '最多可以置顶 10 条笔记，先取消一条再置顶。'), '<button type="button" data-act="dismiss" aria-label="Close">' + ic('x', 'sm') + '</button>', true);
+    else if (st === 'pin-failed') toast('err', L('Couldn\u2019t pin \u201c' + n.t[0] + '\u201d.', '\u201c' + n.t[1] + '\u201d置顶失败。'), '<button type="button" data-act="retry-pin">' + ic('refresh', 'sm') + L('Retry', '重试') + '</button>', true);
+    else toasts.innerHTML = '';
+  }
+  function setPin(id, on) {
+    var i = pins.indexOf(id);
+    if (on && i < 0) { if (pins.length >= LIMIT) { lastShake = true; target = id; render(); stateToasts(); toast('warn', L('You can pin up to 10 notes. Unpin one to make room.', '最多可以置顶 10 条笔记，先取消一条再置顶。'), '', false); shake(id); return; } pins.unshift(id); }
+    if (!on && i >= 0) pins.splice(i, 1);
+    pins.sort(function (a, b) { return a - b; });
+    render(id);
+    var btn = lists.querySelector('[data-pin="' + id + '"]'); if (btn) btn.classList.add('pop');
+    toast('ok', on ? L('Pinned to the top', '已置顶') : L('Unpinned', '已取消置顶'), on ? '' : '<button type="button" data-act="undo" data-id="' + id + '">' + L('Undo', '撤销') + '</button>');
+  }
+  function shake(id) { var el = lists.querySelector('[data-note="' + id + '"]'); if (!el) return; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); var b = el.querySelector('.pinbtn'); if (b) { b.classList.add('denied'); setTimeout(function () { b.classList.remove('denied'); }, 900); } }
+  function busy(btn, ms, done) { if (!btn || btn.getAttribute('aria-busy') === 'true') return; var old = btn.innerHTML; btn.setAttribute('aria-busy', 'true'); btn.style.minWidth = btn.offsetWidth + 'px'; btn.innerHTML = '<span class="spin"></span>'; setTimeout(function () { btn.removeAttribute('aria-busy'); btn.innerHTML = old; btn.style.minWidth = ''; done(); }, ms); }
+  function openSettings() {
+    if (!overlay) return;
+    overlay.innerHTML = '<div class="scrim" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="Settings">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between"><h3>' + L('Settings', '设置') + '</h3><button class="iconbtn" type="button" data-act="close" aria-label="Close" style="margin:-12px -12px 0 0">' + ic('x') + '</button></div>' +
+      '<div class="set-row"><span>' + L('Appearance', '外观') + '</span><div class="seg"><button type="button" data-set="theme" data-v="light">' + ic('sun', 'sm') + L('Light', '浅色') + '</button><button type="button" data-set="theme" data-v="dark">' + ic('moon', 'sm') + L('Dark', '深色') + '</button></div></div>' +
+      '<div class="set-row"><span>' + L('Language', '语言') + '</span><div class="seg"><button type="button" data-set="loc" data-v="en">English</button><button type="button" data-set="loc" data-v="zh">中文</button></div></div>' +
+      '<div class="set-row" style="margin:0"><span>' + L('Pinned notes', '置顶笔记') + '</span><div style="font-size:13px;color:var(--text-tertiary)">' + L('Up to 10, synced to every device you sign in on.', '最多 10 条，同步到你登录的所有设备。') + '</div></div></div>';
+    GB.apply();
+    var f = overlay.querySelector('.sheet button'); if (f) try { f.focus(); } catch (e) {}
+  }
+  function closeSettings() { if (overlay) overlay.innerHTML = ''; }
+
+  document.addEventListener('click', function (ev) {
+    var t = ev.target; if (!t || !t.closest) return;
+    if (t.closest('[data-nop]')) { ev.preventDefault(); return; }
+    var pb = t.closest('[data-pin]');
+    if (pb) { ev.stopPropagation(); var id = Number(pb.getAttribute('data-pin')); setPin(id, pins.indexOf(id) < 0); return; }
+    var a = t.closest('[data-act]');
+    if (a) {
+      var act = a.getAttribute('data-act');
+      if (act === 'settings') openSettings();
+      else if (act === 'close') closeSettings();
+      else if (act === 'more') { showAll = !showAll; render(); }
+      else if (act === 'dismiss') { if (toasts) toasts.innerHTML = ''; }
+      else if (act === 'undo') setPin(Number(a.getAttribute('data-id')), true);
+      else if (act === 'retry') busy(a, 1100, function () { GB.set('state', 'normal'); });
+      else if (act === 'retry-pin') busy(a, 900, function () { if (pins.indexOf(target) < 0 && pins.length < LIMIT) pins.push(target); pins.sort(function (x, y) { return x - y; }); render(target); toast('ok', L('Pinned to the top', '已置顶'), ''); });
+      return;
+    }
+    var note = t.closest('[data-note]');
+    if (note) { sel = Number(note.getAttribute('data-note')); Array.prototype.forEach.call(lists.querySelectorAll('.note'), function (n) { n.classList.toggle('sel', n === note); }); renderEditor(); }
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape') closeSettings();
+    if ((ev.key === 'Enter' || ev.key === ' ') && ev.target && ev.target.matches && ev.target.matches('[data-note]')) { ev.preventDefault(); ev.target.click(); }
+  });
+  GB.onApply(function (cur) {
+    if (cur.state !== lastState) {
+      lastState = cur.state; pins = basePins(cur.state).slice(); showAll = false; target = cur.state === 'pin-limit' ? 4 : 4; lastShake = cur.state === 'pin-limit';
+      render(); stateToasts();
+    } else { render(); }
+  });
+  GB.apply();
+})();
+</script>
+</body>
+</html>

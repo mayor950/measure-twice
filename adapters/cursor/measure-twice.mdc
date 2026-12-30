@@ -1,0 +1,6 @@
+---
+description: Spec-driven development workflow (Measure Twice). Use for new features, behaviour changes and bug fixes.
+globs:
+alwaysApply: false
+---
+Follow `tools/measure-twice/skills/measure-twice/SKILL.md` for this request. Read its `references/` and `templates/` files when it tells you to. Write specs under `.kiro/specs/<name>/` and stop at each gate for the user's approval.

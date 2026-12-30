@@ -1,0 +1,11 @@
+{
+  "kinds": {
+    "test": ["npm test"],
+    "check": ["npm run lint", "npm run typecheck", "npm test", "npm run build"],
+    "e2e": ["npx playwright test"]
+  },
+  "defaultKind": "check",
+  "timeoutSeconds": 1800,
+  "pollSeconds": 2,
+  "stopOnFailure": true
+}

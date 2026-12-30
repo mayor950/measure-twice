@@ -1,0 +1,259 @@
+<!doctype html>
+<!--
+  Measure Twice spec prototype. One static file: no build, opens by double-click and on a phone.
+  · Preview switches (width, state, language) come from data-* on <body>; the cell lives in the URL hash,
+    e.g. prototype.html#w=375&theme=dark&loc=zh&state=empty — link cells from design.md and review.md.
+  · The app's own controls (theme, language) live inside the app (its settings), listed in data-in-app.
+    Any element with data-set="theme" data-v="dark" switches a value.
+  · Show an element only in some cells: data-when-state="empty error" · data-lang="zh".
+  · Token values below come from templates/design-system.html (light = Clear, dark = Night). Replace them with the project's.
+-->
+<html lang="en" data-loc="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype — FEATURE NAME</title>
+<style>
+/* ---------- Theme tokens: copied from the design system (light = Clear, dark = Night). Replace with the project's. ---------- */
+.frame{ --bg-page:#F7F8FA; --bg-surface:#FFFFFF; --bg-subtle:#EEF0F4; --bg-muted:#DDE1E8; --bg-hover:#EEF0F4; --bg-pressed:#DDE1E8; --bg-inverse:#151920; --overlay:rgba(21,25,32,.45); --text-primary:#151920; --text-secondary:#4F5868; --text-tertiary:#646E80; --text-disabled:#868FA0; --text-inverse:#FFFFFF; --text-on-brand:#FFFFFF; --text-brand:#2238B0; --border-subtle:#EEF0F4; --border-default:#DDE1E8; --border-strong:#C3C9D4; --border-control:#868FA0; --brand:#2A47DB; --brand-hover:#2238B0; --brand-pressed:#1E318A; --brand-soft:#EEF3FF; --brand-soft-text:#2238B0; --success:#1A6D49; --success-soft:#EEF8F2; --success-text:#16573C; --warning:#DB8114; --warning-soft:#FFF8EB; --warning-text:#763C13; --danger:#C42734; --danger-hover:#A11E2B; --danger-soft:#FFF1F1; --danger-text:#A11E2B; --text-on-danger:#FFFFFF; --info:#3D5FF0; --info-soft:#EEF3FF; --info-text:#1E318A; --focus-ring:#3D5FF0; --skeleton:#EEF0F4; --skeleton-shine:#F7F8FA; --shadow-xs:0 1px 2px rgba(21,25,32,.06); --shadow-sm:0 1px 3px rgba(21,25,32,.08), 0 1px 2px rgba(21,25,32,.04); --shadow-md:0 6px 16px -4px rgba(21,25,32,.12), 0 2px 4px rgba(21,25,32,.05); --shadow-lg:0 20px 40px -12px rgba(21,25,32,.22), 0 4px 10px rgba(21,25,32,.06); --r-xs:4px; --r-sm:6px; --r-md:10px; --r-lg:14px; --r-xl:20px; --r-full:999px; --font-sans:"Segoe UI Variable Text","Segoe UI",-apple-system,BlinkMacSystemFont,"Helvetica Neue","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif; --ease-spring:cubic-bezier(.34,1.56,.64,1); --pin:#DB8114; --pin-soft:#FFF8EB; --pin-line:#FAD58E; --pin-text:#763C13; --tag-blue:#3D5FF0; --tag-green:#25875A; --tag-teal:#0D8876; --tag-red:#E43D45; --tag-slate:#646E80; --toast-ok:#78C39B; --toast-err:#FC9A9B; --d-fast:140ms; --d-base:220ms; --d-slow:320ms; --ease-standard:cubic-bezier(.2,0,0,1); --ease-enter:cubic-bezier(.16,1,.3,1); --ease-exit:cubic-bezier(.4,0,1,1); }
+.frame[data-theme="dark"]{ --bg-page:#0F1218; --bg-surface:#181C25; --bg-subtle:#242A36; --bg-muted:#333A49; --bg-hover:#242A36; --bg-pressed:#333A49; --bg-inverse:#E9ECF2; --overlay:rgba(4,6,10,.66); --text-primary:#E9ECF2; --text-secondary:#A7B0C0; --text-tertiary:#8A95A9; --text-disabled:#5E687C; --text-inverse:#0F1218; --text-on-brand:#0F1218; --text-brand:#5FDFC5; --border-subtle:#242A36; --border-default:#333A49; --border-strong:#454E60; --border-control:#5E687C; --brand:#2CC8AB; --brand-hover:#5FDFC5; --brand-pressed:#14AA91; --brand-soft:#0F4740; --brand-soft-text:#9BEEDB; --success:#46A576; --success-soft:#0F3526; --success-text:#ACDCC0; --warning:#F09F2C; --warning-soft:#613213; --warning-text:#FAD58E; --danger:#F5676B; --danger-hover:#FC9A9B; --danger-soft:#6F1C27; --danger-text:#FFC4C4; --text-on-danger:#0F1218; --info:#8EA9FF; --info-soft:#1B2B66; --info-text:#BACCFF; --focus-ring:#5FDFC5; --skeleton:#242A36; --skeleton-shine:#333A49; --shadow-xs:0 1px 0 rgba(255,255,255,.04) inset; --shadow-sm:0 1px 0 rgba(255,255,255,.05) inset, 0 1px 3px rgba(0,0,0,.4); --shadow-md:0 1px 0 rgba(255,255,255,.05) inset, 0 10px 24px -6px rgba(0,0,0,.55); --shadow-lg:0 1px 0 rgba(255,255,255,.06) inset, 0 28px 56px -12px rgba(0,0,0,.7); --r-xs:4px; --r-sm:8px; --r-md:12px; --r-lg:16px; --r-xl:24px; --r-full:999px; --font-sans:"Segoe UI Variable Text","Segoe UI",-apple-system,BlinkMacSystemFont,"Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif; --ease-spring:cubic-bezier(.3,1.4,.5,1); --pin:#F6BA54; --pin-soft:rgba(246,186,84,.10); --pin-line:rgba(246,186,84,.28); --pin-text:#FAD58E; --tag-blue:#8EA9FF; --tag-green:#78C39B; --tag-teal:#5FDFC5; --tag-red:#FC9A9B; --tag-slate:#8A95A9; --toast-ok:#1A6D49; --toast-err:#C42734; color-scheme:dark; }
+@media (prefers-reduced-motion:reduce){ .frame{ --d-fast:1ms; --d-base:1ms; --d-slow:1ms; } .frame *{animation-duration:1ms !important;animation-iteration-count:1 !important} }
+
+/* ---------- Preview chrome (outside the app; not part of the design) ---------- */
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;font:14px/1.5 system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:#E6E8EC;color:#1C2028}
+.gb-bar{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:8px 14px;background:#14171D;color:#E9ECF2;font-size:12px;box-shadow:0 1px 0 rgba(255,255,255,.06)}
+.gb-bar .ttl{font-weight:700;margin-right:6px;white-space:nowrap}
+.gb-bar .grp{display:flex;gap:3px;align-items:center;flex-wrap:wrap}
+.gb-bar .grp>span{color:#8A95A9;margin-right:4px}
+.gb-bar button{font:inherit;color:inherit;background:transparent;border:1px solid #333A49;border-radius:999px;padding:3px 10px;min-height:28px;cursor:pointer;transition:background .14s,border-color .14s}
+.gb-bar button:hover{border-color:#5E687C}
+.gb-bar button[aria-pressed="true"]{background:#E9ECF2;color:#14171D;border-color:#E9ECF2}
+.gb-bar .hint{margin-left:auto;color:#8A95A9}
+.gb-bar .hint b{color:#E9ECF2;font-weight:600}
+.gb-stage{display:flex;justify-content:center;padding:28px 12px 48px;overflow-x:auto}
+@media (max-width:600px){.gb-bar{position:static}}
+.frame{position:relative;width:375px;min-height:720px;background:var(--bg-page);color:var(--text-primary);font-family:var(--font-sans);border-radius:28px;overflow:hidden;box-shadow:0 0 0 1px rgba(20,23,29,.12),0 30px 60px -20px rgba(20,23,29,.35);transition:width .25s cubic-bezier(.2,0,0,1),background var(--d-base),color var(--d-base)}
+.frame[data-w="1280"]{border-radius:14px;min-height:780px}
+[hidden]{display:none !important}
+html[data-loc="en"] .frame [data-lang="zh"],html[data-loc="zh"] .frame [data-lang="en"]{display:none !important}
+
+/* ---------- Components (same rules as the design system) ---------- */
+.frame button,.frame input{font:inherit;color:inherit}
+.ic{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.ic.sm{width:16px;height:16px}
+.btn{--b-bg:var(--bg-surface);--b-fg:var(--text-primary);--b-bd:var(--border-strong);display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:var(--r-md);border:1px solid var(--b-bd);background:var(--b-bg);color:var(--b-fg);font-weight:600;cursor:pointer;white-space:nowrap;transition:background-color var(--d-fast) var(--ease-standard),box-shadow var(--d-fast),transform var(--d-base) var(--ease-spring)}
+.btn.sm{min-height:34px;padding:0 12px;font-size:13px}
+.btn-primary{--b-bg:var(--brand);--b-fg:var(--text-on-brand);--b-bd:transparent}
+.btn-ghost{--b-bg:transparent;--b-fg:var(--text-brand);--b-bd:transparent}
+@media (hover:hover){.btn-primary:hover{--b-bg:var(--brand-hover)}.btn-secondary:hover{--b-bg:var(--bg-hover)}.btn-ghost:hover{--b-bg:var(--brand-soft)}}
+.btn:active{transform:scale(.96);transition-duration:80ms}
+.btn-primary:active{--b-bg:var(--brand-pressed)}
+.btn:focus-visible,.iconbtn:focus-visible,.pinbtn:focus-visible,.seg button:focus-visible{outline:none;box-shadow:0 0 0 2px var(--bg-page),0 0 0 4px var(--focus-ring)}
+.btn:disabled{--b-bg:var(--bg-muted);--b-fg:var(--text-disabled);--b-bd:transparent;cursor:not-allowed;transform:none}
+.btn[aria-busy="true"]{cursor:progress;transform:none}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.iconbtn{display:inline-grid;place-items:center;width:44px;height:44px;border:0;border-radius:var(--r-full);background:transparent;color:var(--text-secondary);cursor:pointer;transition:background var(--d-fast),color var(--d-fast)}
+@media (hover:hover){.iconbtn:hover{background:var(--bg-hover);color:var(--text-primary)}}
+.iconbtn:active{background:var(--bg-pressed)}
+.seg{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:3px;border-radius:calc(var(--r-md) + 2px);background:var(--bg-subtle)}
+.seg button{position:relative;z-index:1;border:0;background:transparent;height:34px;padding:0 12px;border-radius:var(--r-md);font-size:13px;font-weight:600;color:var(--text-secondary);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.seg button[aria-pressed="true"]{color:var(--text-primary);background:var(--bg-surface);box-shadow:var(--shadow-sm)}
+.frame[data-theme="dark"] .seg button[aria-pressed="true"]{background:var(--bg-muted)}
+.input{width:100%;height:40px;padding:0 12px 0 38px;border-radius:var(--r-md);border:1px solid var(--border-default);background:var(--bg-surface);color:var(--text-primary);outline:none;transition:border-color var(--d-fast),box-shadow var(--d-fast)}
+.input::placeholder{color:var(--text-tertiary)}
+.input:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+.search{position:relative}.search .ic{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--text-tertiary);pointer-events:none}
+.sk{position:relative;overflow:hidden;background:var(--skeleton);border-radius:var(--r-sm)}
+.sk::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,var(--skeleton-shine),transparent);animation:shimmer 1.4s ease-in-out infinite}
+@keyframes shimmer{to{transform:translateX(100%)}}
+.toast{position:absolute;left:50%;bottom:24px;z-index:30;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100% - 32px);min-height:48px;padding:6px 6px 6px 14px;border-radius:var(--r-lg);background:var(--bg-inverse);color:var(--text-inverse);box-shadow:var(--shadow-lg);font-size:14px;transform:translateX(-50%);animation:toastIn var(--d-slow) var(--ease-spring) both}
+.toast .ic.ok{color:var(--toast-ok)}.toast .ic.err{color:var(--toast-err)}.toast .ic.warn{color:var(--pin)}
+.toast button{border:0;background:transparent;color:inherit;font-weight:700;min-height:36px;padding:0 10px;border-radius:var(--r-sm);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.toast button:hover{background:rgba(127,127,127,.22)}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,14px) scale(.96)}to{opacity:1;transform:translate(-50%,0)}}
+.state{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:56px 24px}
+.state h2{margin:6px 0 0;font-size:19px;line-height:26px}
+.state p{margin:0;max-width:300px;color:var(--text-secondary);font-size:14px}
+.state .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;justify-content:center}
+.state code{font-size:11px;color:var(--text-tertiary)}
+.illu{width:132px;height:100px}
+.illu .a{fill:var(--brand-soft)}.illu .b{fill:var(--bg-surface);stroke:var(--border-strong);stroke-width:1.5}.illu .e{stroke:var(--border-strong);stroke-width:1.5;fill:none;stroke-linecap:round}.illu .p{fill:var(--pin)}
+.illu.bad .a{fill:var(--danger-soft)}.illu.bad .e{stroke:var(--danger)}
+.scrim{position:absolute;inset:0;z-index:40;background:var(--overlay);animation:fade var(--d-base) var(--ease-standard) both}
+@keyframes fade{from{opacity:0}}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:41;background:var(--bg-surface);border-radius:var(--r-xl) var(--r-xl) 0 0;padding:10px 20px 28px;box-shadow:var(--shadow-lg);animation:sheetIn var(--d-slow) var(--ease-enter) both}
+.sheet::before{content:"";display:block;width:36px;height:4px;border-radius:2px;background:var(--border-strong);margin:0 auto 14px}
+@keyframes sheetIn{from{transform:translateY(100%)}}
+.frame[data-w="1280"] .sheet{left:16px;right:auto;bottom:72px;width:300px;border-radius:var(--r-lg);padding:16px;animation:popIn var(--d-base) var(--ease-spring) both;transform-origin:bottom left}
+.frame[data-w="1280"] .sheet::before{display:none}
+.frame[data-w="1280"] .scrim{background:transparent}
+@keyframes popIn{from{opacity:0;transform:scale(.94) translateY(6px)}}
+.sheet h3{margin:0 0 14px;font-size:17px}
+.set-row{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.set-row>span{font-size:13px;font-weight:600;color:var(--text-secondary)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+</style>
+<style>
+/* ---------- Screen styles: replace with the real layout. Use tokens only. ---------- */
+.app{display:flex;flex-direction:column;min-height:720px;position:relative}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:18px 12px 8px 20px}
+.hdr h1{margin:0;font-size:26px;line-height:32px;letter-spacing:-.02em}
+.pad{padding:8px 16px 40px}
+.frame[data-w="1280"] .pad,.frame[data-w="1280"] .hdr{max-width:960px;margin:0 auto;width:100%}
+.frame[data-w="1280"] .pad{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.item{display:flex;gap:12px;align-items:center;padding:14px;border-radius:var(--r-lg);background:var(--bg-surface);border:1px solid var(--border-default);margin-bottom:10px;animation:fadeUp var(--d-slow) var(--ease-enter) both}
+.frame[data-w="1280"] .item{margin:0}
+.item .tt{font-weight:650}.item .mt{font-size:13px;color:var(--text-tertiary)}
+.dot{width:40px;height:40px;border-radius:var(--r-md);background:var(--brand-soft);color:var(--brand-soft-text);display:grid;place-items:center;font-weight:700;flex:none}
+.frame[data-w="1280"] .state{grid-column:1/-1}
+</style>
+</head>
+<!-- Toolbar options. data-in-app lists keys whose switch lives inside the app (its settings), not in the bar. -->
+<body data-widths="375 768 1280" data-themes="light dark" data-locales="en zh" data-states="normal loading empty error" data-in-app="theme loc">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></symbol>
+</svg>
+<div class="gb-bar" id="gb-bar"></div>
+<div class="gb-stage"><div class="frame" id="frame">
+  <div class="app">
+    <header class="hdr">
+      <h1><span data-lang="en">Title</span><span data-lang="zh">标题</span></h1>
+      <!-- The app's own settings (theme, language) sit inside the app, where the user would find them. -->
+      <button class="iconbtn" type="button" data-act="settings" aria-label="Settings"><svg class="ic"><use href="#i-gear"/></svg></button>
+    </header>
+    <main class="pad">
+      <!-- ===== SCREEN: replace with the real layout; one block per state ===== -->
+      <section data-when-state="normal" style="display:contents">
+        <div class="item"><span class="dot">A</span><div><div class="tt"><span data-lang="en">A realistic item with a long name that wraps</span><span data-lang="zh">一条名字很长、会换行的真实数据</span></div><div class="mt"><span data-lang="en">Updated 2 h ago · 1,284 views</span><span data-lang="zh">2 小时前更新 · 1,284 次浏览</span></div></div></div>
+        <div class="item"><span class="dot">B</span><div><div class="tt"><span data-lang="en">Short one</span><span data-lang="zh">短的</span></div><div class="mt"><span data-lang="en">Yesterday</span><span data-lang="zh">昨天</span></div></div></div>
+      </section>
+      <section data-when-state="loading" aria-busy="true" style="display:contents">
+        <div class="item"><span class="sk" style="width:40px;height:40px;border-radius:var(--r-md)"></span><div style="flex:1;display:flex;flex-direction:column;gap:8px"><span class="sk" style="height:14px;width:70%"></span><span class="sk" style="height:11px;width:40%"></span></div></div>
+        <div class="item"><span class="sk" style="width:40px;height:40px;border-radius:var(--r-md)"></span><div style="flex:1;display:flex;flex-direction:column;gap:8px"><span class="sk" style="height:14px;width:50%"></span><span class="sk" style="height:11px;width:30%"></span></div></div>
+      </section>
+      <section class="state" data-when-state="empty">
+        <svg class="illu" viewBox="0 0 132 100" aria-hidden="true"><ellipse class="a" cx="66" cy="88" rx="54" ry="9"/><rect class="b" x="30" y="16" width="64" height="70" rx="9"/><path class="e" d="M42 36h40M42 48h40M42 60h24"/></svg>
+        <h2><span data-lang="en">Nothing here yet</span><span data-lang="zh">这里还没有内容</span></h2>
+        <p><span data-lang="en">Say what this screen is for and what to do first.</span><span data-lang="zh">说清楚这一屏是干什么的、第一步做什么。</span></p>
+        <div class="acts"><button class="btn btn-primary" type="button"><svg class="ic sm"><use href="#i-plus"/></svg><span data-lang="en">Create</span><span data-lang="zh">新建</span></button></div>
+      </section>
+      <section class="state" data-when-state="error" role="alert">
+        <svg class="illu bad" viewBox="0 0 132 100" aria-hidden="true"><ellipse class="a" cx="66" cy="88" rx="54" ry="9"/><path class="b" d="M34 66a20 20 0 0 1 5-39 24 24 0 0 1 46-3 18 18 0 0 1 13 42Z"/><path class="e" d="M56 38l20 20M76 38 56 58"/></svg>
+        <h2><span data-lang="en">Couldn't load this</span><span data-lang="zh">没有加载出来</span></h2>
+        <p><span data-lang="en">Say what went wrong in plain words and what is safe.</span><span data-lang="zh">用大白话说出了什么问题、什么没受影响。</span></p>
+        <div class="acts"><button class="btn btn-primary" type="button" data-act="retry"><svg class="ic sm"><use href="#i-refresh"/></svg><span data-lang="en">Try again</span><span data-lang="zh">重试</span></button></div>
+      </section>
+    </main>
+  </div>
+  <div id="overlay"></div>
+</div></div>
+<script>
+/* ---------- Preview engine (shared by every spec prototype; no need to edit) ----------
+   Options come from <body data-widths data-themes data-locales data-states>.
+   Keys listed in data-in-app (e.g. "theme loc") get their switch inside the app instead of the bar:
+   any element with data-set="theme" data-v="dark" sets that value. The cell lives in the URL hash. */
+(function () {
+  var b = document.body, frame = document.getElementById('frame'), bar = document.getElementById('gb-bar'), stage = document.querySelector('.gb-stage');
+  if (!frame) return;
+  var groups = [['w', 'width', b.getAttribute('data-widths')], ['theme', 'theme', b.getAttribute('data-themes')],
+                ['loc', 'language', b.getAttribute('data-locales')], ['state', 'state', b.getAttribute('data-states')]];
+  var inApp = (b.getAttribute('data-in-app') || '').split(/\s+/).filter(Boolean);
+  var cur = {}, listeners = [];
+  groups.forEach(function (g) { g[2] = (g[2] || '').split(/\s+/).filter(Boolean); cur[g[0]] = g[2][0] || ''; });
+  var hash = '';
+  try { hash = String(location.hash || '').slice(1); } catch (e) { hash = ''; }
+  hash.split('&').forEach(function (kv) {
+    var p = kv.split('='); if (p.length !== 2) return;
+    var k = p[0], v = decodeURIComponent(p[1]);
+    groups.forEach(function (g) { if (g[0] === k && g[2].indexOf(v) >= 0) cur[k] = v; });
+  });
+  if (bar) {
+    var t = document.createElement('span'); t.className = 'ttl'; t.textContent = document.title; bar.appendChild(t);
+    groups.forEach(function (g) {
+      if (!g[2].length || inApp.indexOf(g[0]) >= 0 && g[0] !== 'loc') return;
+      var wrap = document.createElement('div'); wrap.className = 'grp';
+      var lab = document.createElement('span'); lab.textContent = g[1]; wrap.appendChild(lab);
+      g[2].forEach(function (v) {
+        var btn = document.createElement('button'); btn.type = 'button'; btn.textContent = v;
+        btn.setAttribute('data-set', g[0]); btn.setAttribute('data-v', v); wrap.appendChild(btn);
+      });
+      bar.appendChild(wrap);
+    });
+    var hint = document.createElement('span'); hint.className = 'hint'; hint.id = 'gb-hint'; bar.appendChild(hint);
+  }
+  function fit() {
+    if (!stage) return;
+    var avail = stage.clientWidth - 24, w = Number(cur.w) || 375, z = Math.min(1, avail / w);
+    frame.style.zoom = z < 1 ? String(Math.max(0.25, z)) : '';
+  }
+  function apply() {
+    frame.style.width = (Number(cur.w) || 375) + 'px';
+    frame.setAttribute('data-w', cur.w); frame.setAttribute('data-theme', cur.theme || 'light'); frame.setAttribute('data-state', cur.state);
+    document.documentElement.setAttribute('data-loc', cur.loc || 'en');
+    document.documentElement.lang = cur.loc === 'zh' ? 'zh-CN' : (cur.loc || 'en');
+    Array.prototype.forEach.call(document.querySelectorAll('[data-when-state]'), function (e) {
+      e.hidden = e.getAttribute('data-when-state').split(/\s+/).indexOf(cur.state) < 0;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-set]'), function (btn) {
+      btn.setAttribute('aria-pressed', String(cur[btn.getAttribute('data-set')] === btn.getAttribute('data-v')));
+    });
+    var hint = document.getElementById('gb-hint');
+    if (hint && inApp.length) hint.innerHTML = 'theme <b>' + cur.theme + '</b> · switch it in the app\u2019s settings (gear)';
+    fit();
+    // Sandboxed previews (iframes, file viewers) can forbid history changes; the deep link is optional there.
+    var q = groups.map(function (g) { return g[0] + '=' + encodeURIComponent(cur[g[0]]); }).join('&');
+    try { history.replaceState(null, '', '#' + q); } catch (e) { /* ignore */ }
+    listeners.forEach(function (fn) { try { fn(cur); } catch (e) { if (window.console) console.error(e); } });
+  }
+  function set(k, v) {
+    var g = groups.filter(function (x) { return x[0] === k; })[0];
+    if (!g || g[2].indexOf(v) < 0) return;
+    cur[k] = v; apply();
+  }
+  document.addEventListener('click', function (ev) {
+    var el = ev.target && ev.target.closest ? ev.target.closest('[data-set]') : null;
+    if (el) set(el.getAttribute('data-set'), el.getAttribute('data-v'));
+  });
+  window.addEventListener('resize', fit);
+  window.GB = { cur: cur, set: set, apply: apply, onApply: function (fn) { if (typeof fn === 'function') listeners.push(fn); } };
+  apply();
+})();
+</script>
+<script>
+/* ---------- Screen logic: settings sheet + retry. Extend for the real screen. ---------- */
+(function () {
+  var GB = window.GB, overlay = document.getElementById('overlay');
+  if (!GB) return;
+  function L(en, zh) { return '<span data-lang="en">' + en + '</span><span data-lang="zh">' + zh + '</span>'; }
+  function ic(id, cls) { return '<svg class="ic' + (cls ? ' ' + cls : '') + '"><use href="#i-' + id + '"/></svg>'; }
+  function openSettings() {
+    if (!overlay) return;
+    overlay.innerHTML = '<div class="scrim" data-act="close"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="Settings">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between"><h3>' + L('Settings', '设置') + '</h3><button class="iconbtn" type="button" data-act="close" aria-label="Close" style="margin:-12px -12px 0 0">' + ic('x') + '</button></div>' +
+      '<div class="set-row"><span>' + L('Appearance', '外观') + '</span><div class="seg"><button type="button" data-set="theme" data-v="light">' + ic('sun', 'sm') + L('Light', '浅色') + '</button><button type="button" data-set="theme" data-v="dark">' + ic('moon', 'sm') + L('Dark', '深色') + '</button></div></div>' +
+      '<div class="set-row" style="margin:0"><span>' + L('Language', '语言') + '</span><div class="seg"><button type="button" data-set="loc" data-v="en">English</button><button type="button" data-set="loc" data-v="zh">中文</button></div></div></div>';
+    GB.apply();
+  }
+  document.addEventListener('click', function (ev) {
+    var a = ev.target && ev.target.closest ? ev.target.closest('[data-act]') : null; if (!a) return;
+    var act = a.getAttribute('data-act');
+    if (act === 'settings') openSettings();
+    else if (act === 'close' && overlay) overlay.innerHTML = '';
+    else if (act === 'retry' && a.getAttribute('aria-busy') !== 'true') {
+      var old = a.innerHTML; a.setAttribute('aria-busy', 'true'); a.style.minWidth = a.offsetWidth + 'px'; a.innerHTML = '<span class="spin"></span>';
+      setTimeout(function () { a.removeAttribute('aria-busy'); a.innerHTML = old; a.style.minWidth = ''; GB.set('state', 'normal'); }, 1100);
+    }
+  });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && overlay) overlay.innerHTML = ''; });
+})();
+</script>
+</body>
+</html>
